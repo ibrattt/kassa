@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kirim — Kaspi & Naqd</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --kaspi: #ef4444;
+      --cash: #10b981;
+      --danger: #dc2626;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="emerald"] {
+      --primary: #059669;
+      --primary-hover: #047857;
+      --bg: #ecfdf5;
+    }
+    [data-theme="purple"] {
+      --primary: #7c3aed;
+      --primary-hover: #6d28d9;
+      --bg: #f5f3ff;
+    }
+    [data-theme="amber"] {
+      --primary: #d97706;
+      --primary-hover: #b45309;
+      --bg: #fffbeb;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .langs {
+      display: flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      box-shadow: var(--shadow);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .themes {
+      display: flex;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .theme-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .theme-dot:hover { transform: scale(1.12); }
+    .theme-dot.active { border-color: var(--text); transform: scale(1.1); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .amount-input {
+      width: 100%;
+      font-size: 20px;
+      font-weight: 600;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 12px;
+    }
+
+    .amount-input:focus {
+      border-color: var(--primary);
+    }
+
+    .type-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .type-btn {
+      padding: 13px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .type-btn.active[data-type="kaspi"] {
+      border-color: var(--kaspi);
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--kaspi);
+    }
+
+    .type-btn.active[data-type="cash"] {
+      border-color: var(--cash);
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--cash);
+    }
+
+    .add-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .add-btn:hover { background: var(--primary-hover); }
+    .add-btn:active { transform: scale(0.98); }
+
+    .history-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+
+    .history-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .history-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .date-input {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .date-input:focus { border-color: var(--primary); }
+
+    .filter-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .col-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      height: 310px;
+    }
+
+    .col-title {
+      font-size: 15px;
+      font-weight: 700;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .col-title.kaspi { color: var(--kaspi); border-bottom-color: rgba(239, 68, 68, 0.3); }
+    .col-title.cash { color: var(--cash); border-bottom-color: rgba(16, 185, 129, 0.3); }
+
+    .list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      flex: 1;
+      padding-right: 4px;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+      cursor: grab;
+    }
+
+    .list.dragging {
+      cursor: grabbing;
+      user-select: none;
+    }
+
+    .list::-webkit-scrollbar { width: 5px; }
+    .list::-webkit-scrollbar-track { background: transparent; }
+    .list::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 10px;
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .item-amount {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .item-time {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .del-btn {
+      border: none;
+      background: rgba(220, 38, 38, 0.12);
+      color: var(--danger);
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+      transition: 0.15s;
+    }
+
+    .del-btn:hover { background: var(--danger); color: #fff; }
+
+    .empty {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      margin-top: 24px;
+    }
+
+    .total-bar {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .total-label { font-size: 15px; opacity: 0.9; font-weight: 500; }
+    .total-value { font-size: 26px; font-weight: 800; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal h3 { margin-bottom: 8px; font-size: 18px; }
+    .modal p { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-cancel, .btn-confirm {
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn-cancel { background: var(--bg); color: var(--text); }
+    .btn-confirm { background: var(--danger); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="langs">
+        <button class="lang-btn active" data-lang="uz">UZ</button>
+        <button class="lang-btn" data-lang="kz">KZ</button>
+        <button class="lang-btn" data-lang="ru">RU</button>
+      </div>
+      <div class="themes">
+        <button class="theme-dot active" data-theme="blue" style="background:#2563eb" title="Blue"></button>
+        <button class="theme-dot" data-theme="emerald" style="background:#059669" title="Emerald"></button>
+        <button class="theme-dot" data-theme="purple" style="background:#7c3aed" title="Purple"></button>
+        <button class="theme-dot" data-theme="amber" style="background:#d97706" title="Amber"></button>
+        <button class="theme-dot" data-theme="dark" style="background:#0f172a" title="Dark"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <input type="number" id="amountInput" class="amount-input" placeholder="Summani kiriting" min="1" step="any" />
+      <div class="type-row">
+        <button class="type-btn active" data-type="kaspi">Kaspi</button>
+        <button class="type-btn" data-type="cash" id="cashBtn">Naqd</button>
+      </div>
+      <button class="add-btn" id="addBtn">Qo‘shish</button>
+    </div>
+
+    <div class="history-bar">
+      <div class="history-left">
+        <span class="history-label" id="historyLabel">Tarix:</span>
+        <input type="date" id="dateFilter" class="date-input" />
+      </div>
+      <div class="filter-actions">
+        <button class="chip-btn active" id="todayBtn">Bugun</button>
+        <button class="chip-btn" id="allBtn">Hammasi</button>
+      </div>
+    </div>
+
+    <div class="columns">
+      <div class="col-card" data-list="kaspiList">
+        <div class="col-title kaspi">
+          <span>Kaspi</span>
+          <span id="kaspiSum">0 ₸</span>
+        </div>
+        <ul class="list" id="kaspiList"></ul>
+      </div>
+
+      <div class="col-card" data-list="cashList">
+        <div class="col-title cash">
+          <span id="cashTitle">Naqd</span>
+          <span id="cashSum">0 ₸</span>
+        </div>
+        <ul class="list" id="cashList"></ul>
+      </div>
+    </div>
+
+    <div class="total-bar">
+      <span class="total-label" id="totalLabel">Umumiy summa</span>
+      <span class="total-value" id="totalValue">0 ₸</span>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="deleteModal">
+    <div class="modal">
+      <h3 id="modalTitle">O‘chirishni tasdiqlang</h3>
+      <p id="modalText">Ushbu summani rostdan ham o‘chirmoqchimisiz?</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="cancelDelete">Yo‘q</button>
+        <button class="btn-confirm" id="confirmDelete">Ha, o‘chirish</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxEsQC0zY_6a-lhG0T28ziNdRsOoDR_ZmaAGgrVICTl8SGeRta9cX1uplDTFUnhhh-hoQ/exec';
+    const PLACEHOLDER_URL = 'SHU_YERGA_SCRIPT_URL_QOYING';
+
+    function sendToGoogleSheet(payload) {
+      if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === PLACEHOLDER_URL) {
+        return;
+      }
+      const body = JSON.stringify(payload);
+      try {
+        fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body
+        }).catch(() => {
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon(GOOGLE_SCRIPT_URL, body);
+          }
+        });
+      } catch (e) {
+        console.error('Google Sheet xatosi:', e);
+      }
+    }
+
+    const i18n = {
+      uz: {
+        placeholder: 'Summani kiriting',
+        cash: 'Naqd',
+        add: 'Qo‘shish',
+        history: 'Tarix:',
+        today: 'Bugun',
+        all: 'Hammasi',
+        total: 'Umumiy summa',
+        empty: 'Bu sanada yozuv yo‘q',
+        modalTitle: 'O‘chirishni tasdiqlang',
+        modalText: 'Ushbu summani rostdan ham o‘chirmoqchimisiz?',
+        cancel: 'Yo‘q',
+        confirm: 'Ha, o‘chirish'
+      },
+      kz: {
+        placeholder: 'Соманы енгізіңіз',
+        cash: 'Қолма-қол',
+        add: 'Қосу',
+        history: 'Тарих:',
+        today: 'Бүгін',
+        all: 'Барлығы',
+        total: 'Жалпы сома',
+        empty: 'Бұл күні жазба жоқ',
+        modalTitle: 'Өшіруді растаңыз',
+        modalText: 'Бұл соманы расымен өшіргіңіз келе ме?',
+        cancel: 'Жоқ',
+        confirm: 'Иә, өшіру'
+      },
+      ru: {
+        placeholder: 'Напишите сумму',
+        cash: 'Наличными',
+        add: 'Добавить',
+        history: 'История:',
+        today: 'Сегодня',
+        all: 'Все',
+        total: 'Общая сумма',
+        empty: 'За эту дату пусто',
+        modalTitle: 'Подтвердите удаление',
+        modalText: 'Вы действительно хотите удалить эту сумму?',
+        cancel: 'Нет',
+        confirm: 'Да, удалить'
+      }
+    };
+
+    function getTodayISO() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getCurrentTimestamp() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      return `${dd}.${mm}.${yyyy} ${hh}:${min}`;
+    }
+
+    let entries = [];
+    try {
+      entries = JSON.parse(localStorage.getItem('kirim_entries') || '[]');
+      if (!Array.isArray(entries)) entries = [];
+    } catch {
+      entries = [];
+    }
+
+    let currentLang = localStorage.getItem('kirim_lang') || 'uz';
+    let currentTheme = localStorage.getItem('kirim_theme') || 'blue';
+    let selectedType = 'kaspi';
+    let selectedDate = getTodayISO();
+    let pendingDeleteId = null;
+
+    const amountInput = document.getElementById('amountInput');
+    const addBtn = document.getElementById('addBtn');
+    const dateFilter = document.getElementById('dateFilter');
+    const todayBtn = document.getElementById('todayBtn');
+    const allBtn = document.getElementById('allBtn');
+    const kaspiList = document.getElementById('kaspiList');
+    const cashList = document.getElementById('cashList');
+    const kaspiSumEl = document.getElementById('kaspiSum');
+    const cashSumEl = document.getElementById('cashSum');
+    const totalValue = document.getElementById('totalValue');
+    const deleteModal = document.getElementById('deleteModal');
+
+    dateFilter.value = selectedDate;
+
+    function formatMoney(num) {
+      return Number(num || 0).toLocaleString('ru-RU') + ' ₸';
+    }
+
+    function getEntryDateISO(item) {
+      if (item.date) return item.date;
+      if (item.time && item.time.length >= 10) {
+        const parts = item.time.slice(0, 10).split('.');
+        if (parts.length === 3) return `${parts[2]}-${parts[1]}-${parts[0]}`;
+      }
+      return getTodayISO();
+    }
+
+    document.querySelectorAll('.list').forEach(listEl => {
+      let isMouseDown = false;
+      let startY = 0;
+      let startScrollTop = 0;
+      let moved = false;
+
+      listEl.addEventListener('mousedown', e => {
+        if (e.target.closest('.del-btn')) return;
+        isMouseDown = true;
+        moved = false;
+        startY = e.clientY;
+        startScrollTop = listEl.scrollTop;
+        listEl.classList.add('dragging');
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!isMouseDown) return;
+        const dy = e.clientY - startY;
+        if (Math.abs(dy) > 4) moved = true;
+        listEl.scrollTop = startScrollTop - dy;
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isMouseDown) return;
+        isMouseDown = false;
+        listEl.classList.remove('dragging');
+        if (moved) {
+          setTimeout(() => { moved = false; }, 0);
+        }
+      });
+
+      listEl.addEventListener('click', e => {
+        if (moved && e.target.closest('.del-btn')) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+    });
+
+    function updateFilterButtons() {
+      todayBtn.classList.toggle('active', selectedDate === getTodayISO());
+      allBtn.classList.toggle('active', selectedDate === '');
+    }
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('kirim_theme', theme);
+      document.querySelectorAll('.theme-dot').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.theme === theme);
+      });
+    }
+
+    function applyLang(lang) {
+      currentLang = i18n[lang] ? lang : 'uz';
+      localStorage.setItem('kirim_lang', currentLang);
+      const t = i18n[currentLang];
+      amountInput.placeholder = t.placeholder;
+      document.getElementById('cashBtn').textContent = t.cash;
+      document.getElementById('cashTitle').textContent = t.cash;
+      addBtn.textContent = t.add;
+      document.getElementById('historyLabel').textContent = t.history;
+      todayBtn.textContent = t.today;
+      allBtn.textContent = t.all;
+      document.getElementById('totalLabel').textContent = t.total;
+      document.getElementById('modalTitle').textContent = t.modalTitle;
+      document.getElementById('modalText').textContent = t.modalText;
+      document.getElementById('cancelDelete').textContent = t.cancel;
+      document.getElementById('confirmDelete').textContent = t.confirm;
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
+      render();
+    }
+
+    function save() {
+      try {
+        localStorage.setItem('kirim_entries', JSON.stringify(entries));
+      } catch (e) {
+        console.error('localStorage xatosi:', e);
+      }
+    }
+
+    function renderItem(item) {
+      const timeLabel = item.time ? `<span class="item-time">${item.time}</span>` : '';
+      return `
+        <li class="item">
+          <div class="item-info">
+            <span class="item-amount">${formatMoney(item.amount)}</span>
+            ${timeLabel}
+          </div>
+          <button class="del-btn" onclick="askDelete('${item.id}')" title="Delete">✕</button>
+        </li>`;
+    }
+
+    function render() {
+      const t = i18n[currentLang];
+      updateFilterButtons();
+
+      const filtered = selectedDate
+        ? entries.filter(e => getEntryDateISO(e) === selectedDate)
+        : entries;
+
+      const kaspiItems = filtered.filter(e => e.type === 'kaspi');
+      const cashItems = filtered.filter(e => e.type === 'cash');
+
+      kaspiList.innerHTML = kaspiItems.length
+        ? kaspiItems.map(renderItem).join('')
+        : `<li class="empty">${t.empty}</li>`;
+
+      cashList.innerHTML = cashItems.length
+        ? cashItems.map(renderItem).join('')
+        : `<li class="empty">${t.empty}</li>`;
+
+      const kSum = kaspiItems.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const cSum = cashItems.reduce((s, x) => s + Number(x.amount || 0), 0);
+
+      kaspiSumEl.textContent = formatMoney(kSum);
+      cashSumEl.textContent = formatMoney(cSum);
+      totalValue.textContent = formatMoney(kSum + cSum);
+    }
+
+    function addEntry() {
+      const raw = String(amountInput.value || '').replace(',', '.');
+      const val = parseFloat(raw);
+      if (!Number.isFinite(val) || val <= 0) {
+        amountInput.focus();
+        return;
+      }
+
+      const todayISO = getTodayISO();
+      const newEntry = {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        type: selectedType,
+        amount: val,
+        date: todayISO,
+        time: getCurrentTimestamp()
+      };
+
+      entries.unshift(newEntry);
+      save();
+
+      if (selectedDate !== '' && selectedDate !== todayISO) {
+        selectedDate = todayISO;
+        dateFilter.value = todayISO;
+      }
+
+      render();
+
+      sendToGoogleSheet({
+        action: 'add',
+        id: newEntry.id,
+        type: newEntry.type,
+        amount: newEntry.amount,
+        time: newEntry.time
+      });
+
+      amountInput.value = '';
+      amountInput.focus();
+    }
+
+    window.askDelete = function(id) {
+      pendingDeleteId = id;
+      deleteModal.classList.add('open');
+    };
+
+    document.getElementById('cancelDelete').addEventListener('click', () => {
+      pendingDeleteId = null;
+      deleteModal.classList.remove('open');
+    });
+
+    document.getElementById('confirmDelete').addEventListener('click', () => {
+      if (pendingDeleteId) {
+        const deletedId = pendingDeleteId;
+        entries = entries.filter(e => e.id !== deletedId);
+        save();
+        render();
+
+        sendToGoogleSheet({
+          action: 'delete',
+          id: deletedId
+        });
+      }
+      pendingDeleteId = null;
+      deleteModal.classList.remove('open');
+    });
+
+    dateFilter.addEventListener('change', () => {
+      selectedDate = dateFilter.value;
+      render();
+    });
+
+    todayBtn.addEventListener('click', () => {
+      selectedDate = getTodayISO();
+      dateFilter.value = selectedDate;
+      render();
+    });
+
+    allBtn.addEventListener('click', () => {
+      selectedDate = '';
+      dateFilter.value = '';
+      render();
+    });
+
+    document.querySelectorAll('.type-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedType = btn.dataset.type;
+        document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+    });
+
+    document.querySelectorAll('.theme-dot').forEach(btn => {
+      btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+    });
+
+    addBtn.addEventListener('click', addEntry);
+    amountInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') addEntry();
+    });
+
+    applyTheme(currentTheme);
+    applyLang(currentLang);
+  </script>
+</body>
+</html>
